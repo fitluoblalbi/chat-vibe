@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  release:
+    name: Publish Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v3
+        with:
+          version: '9'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Extract version
+        id: version
+        run: echo "version=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+
+      - name: Build all packages
+        run: pnpm build
+
+      - name: Package VS Code Extension
+        run: pnpm --filter @pulse/vscode-ext package
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "PULSE v${{ steps.version.outputs.version }}"
+          body: |
+            ## PULSE v${{ steps.version.outputs.version }}
+
+            ### What's new
+            See [CHANGELOG.md](./CHANGELOG.md) for full details.
+
+            ### Downloads
+            - **Desktop app**: Download below for your platform
+            - **VS Code Extension**: Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=pulse-dev.pulse)
+          files: |
+            packages/electron/release/**/*.dmg
+            packages/electron/release/**/*.exe
+            packages/electron/release/**/*.AppImage
+            packages/vscode-ext/*.vsix
+          draft: false
+          prerelease: ${{ contains(github.ref, 'alpha') || contains(github.ref, 'beta') }}

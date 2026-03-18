@@ -1,0 +1,70 @@
+{
+  "name": "@pulse/vscode-ext",
+  "version": "0.1.0",
+  "private": true,
+  "displayName": "PULSE AI",
+  "description": "The AI IDE panel that beats Cursor — voice, collab, and smarter context",
+  "publisher": "pulse-dev",
+  "icon": "assets/icon.png",
+  "repository": "https://github.com/your-org/pulse",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["AI", "Programming Languages", "Other"],
+  "keywords": ["ai", "copilot", "cursor", "voice", "collab", "assistant"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "pulse.openPanel", "title": "PULSE: Open AI Panel" },
+      { "command": "pulse.askAI", "title": "PULSE: Ask AI about selection" },
+      { "command": "pulse.editWithAI", "title": "PULSE: Edit with AI" },
+      { "command": "pulse.toggleVoice", "title": "PULSE: Toggle Voice" }
+    ],
+    "keybindings": [
+      { "command": "pulse.openPanel", "key": "ctrl+shift+a", "mac": "cmd+shift+a" },
+      { "command": "pulse.askAI", "key": "ctrl+shift+p", "mac": "cmd+shift+p", "when": "editorHasSelection" },
+      { "command": "pulse.toggleVoice", "key": "ctrl+shift+v", "mac": "cmd+shift+v" }
+    ],
+    "menus": {
+      "editor/context": [
+        { "command": "pulse.askAI", "when": "editorHasSelection", "group": "pulse@1" },
+        { "command": "pulse.editWithAI", "when": "editorHasSelection", "group": "pulse@2" }
+      ]
+    },
+    "configuration": {
+      "title": "PULSE AI",
+      "properties": {
+        "pulse.apiEndpoint": {
+          "type": "string",
+          "default": "https://api.pulse.dev",
+          "description": "PULSE server endpoint"
+        },
+        "pulse.voiceEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable voice input"
+        },
+        "pulse.aiMode": {
+          "type": "string",
+          "enum": ["ask", "edit", "agent"],
+          "default": "ask",
+          "description": "Default AI interaction mode"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "dev": "tsc --watch",
+    "build": "tsc",
+    "package": "vsce package",
+    "publish": "vsce publish",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist *.vsix .tsbuildinfo"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^2.27.0",
+    "typescript": "^5.4.0"
+  }
+}
